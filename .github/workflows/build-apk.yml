@@ -32,11 +32,17 @@ jobs:
             done
           fi
 
-      - name: Decode Keystore
+      - name: Generate Release Keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          printf "%s" "$KEYSTORE_BASE64" | tr -d ' \n\r\t' | base64 -d > evercash-release.jks
+          keytool -genkeypair -v -keystore evercash-release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias "$KEY_ALIAS" \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+            -dname "CN=EverCash, OU=App, O=EverCash, L=Dhaka, S=Dhaka, C=BD"
 
       - name: Build Signed Release APK
         env:
